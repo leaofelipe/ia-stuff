@@ -1,0 +1,14 @@
+{
+  "name": "ia-stuff",
+  "description": "Marketplace com o plugin ia-stuff.",
+  "owner": {
+    "name": "Felipe Leão"
+  },
+  "plugins": [
+    {
+      "name": "ia-stuff",
+      "source": "./plugin",
+      "description": "Pacote de skills de IA: clarify, handoff, spec-design, spec-lean, deep-code-review e outras."
+    }
+  ]
+}

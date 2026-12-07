@@ -20,12 +20,29 @@ As skills trabalham dentro do mesmo ecossistema: uma alimenta a outra, e toda sa
 | `/spec-design` | Pensa projetos novos ou grandes antes de especificar: recupera o problema, para num veredito (construir ou não) e só depois decide o formato técnico, num design doc em `.notebook/design-docs/` organizado por fatias verticais. Não serve para features já claras; para essas, use o `spec-lean`. |
 | `/spec-lean` | Spec Driven Development (SDD): Plan → Checks → Build → Verify, com os artefatos em `.specs/`. |
 | `/deslop` | Tira do diff da branch o código com cara de IA (comentários, código que não precisava, etc). |
-| `/simplify` | Simplifica o código do diff, focando em abstrações desnecessárias, lógica que já existe em outro lugar do projeto e gargalos de performance. |
+| `/code-simplify` | Simplifica o código do diff, focando em abstrações desnecessárias, lógica que já existe em outro lugar do projeto e gargalos de performance. |
 | `/readable-code` | Melhora a legibilidade do código que mudou na branch, sem alterar comportamento: aninhamento, nomes, números mágicos, duplicação e comentários que explicam o "o quê". Entrega o plano e só aplica quando você pede. |
 | `/deep-code-review` | Revisa a branch ou o PR com evidência para cada apontamento e devolve a review no chat, com veredito pela severidade. Roda antes as checagens do próprio repo e passa os comentários por um filtro de ruído. Só publica no PR do GitHub ou no MR do GitLab, como uma única review com comentários inline, quando você pede. |
 | `/test-surgery` | Tira a redundância dos testes, só nos arquivos em que é chamada: testes repetidos viram tabela, setup repetido vira builder e o que não verifica nada sai. Um diff de cobertura linha a linha prova que nenhum comportamento se perdeu, e o resultado sai em tabelas no chat. |
 
-Todas as skills são MIT, exceto `spec-lean`, `spec-design` e `deep-code-review`, que mantêm a CC-BY-4.0 do original, e `simplify`, adaptado de um comando do Cursor sem licença pública conhecida.
+Todas as skills são MIT, exceto `spec-lean`, `spec-design` e `deep-code-review`, que mantêm a CC-BY-4.0 do original, e `code-simplify`, adaptado de um comando do Cursor sem licença pública conhecida.
+
+## Instalar como plugin
+
+O repo é um marketplace de plugins do Claude com um plugin só, o `ia-stuff`, que fica em `plugin/`. A pasta `plugin/skills` é um link para `skills/`, então as skills continuam num lugar só.
+
+- **Na conta claude.ai** (vale para sessões na nuvem, o app desktop e o terminal logado): em [claude.ai/customize/plugins](https://claude.ai/customize/plugins), adicione o marketplace `leaofelipe/ia-stuff` e ligue o plugin `ia-stuff`.
+- **Só nesta máquina:**
+
+```bash
+claude plugin marketplace add leaofelipe/ia-stuff
+```
+
+```bash
+claude plugin install ia-stuff@ia-stuff
+```
+
+As skills respondem pelo nome curto (`/spec-design`, `/clarify`) quando nenhum outro comando usa o mesmo nome, e sempre pelo nome completo (`/ia-stuff:spec-design`). O `plugin.json` não tem `version` de propósito: cada commit enviado vira uma versão nova.
 
 ## Layout do `.notebook/`
 
@@ -75,7 +92,7 @@ flowchart TD
     spec -.->|plan.md| explain[explain-plan]
     explain -.->|decisões revisadas| spec
     spec --> slop[deslop]
-    slop --> simplify
+    slop --> simplify[code-simplify]
     simplify --> readable[readable-code]
 ```
 
@@ -86,7 +103,7 @@ flowchart TD
 5. **`to-story`** para transformar a ideia, um brief do handoff ou um dump de discovery num card no Jira/Linear.
 6. **`spec-lean`** para planejar e implementar uma feature de ponta a ponta.
 7. **`explain-plan`** para entender e revisar o plano antes de construir: passe o caminho do `plan.md` (ou de outra spec) e revise tópico por tópico. Ela não muda nada; as decisões revisadas voltam para o `spec-lean`.
-8. Depois do spec-lean, **`deslop`** para tirar do diff o que tem cara de IA e, em seguida, **`simplify`** para a revisão de qualidade, performance e reuso.
+8. Depois do spec-lean, **`deslop`** para tirar do diff o que tem cara de IA e, em seguida, **`code-simplify`** para a revisão de qualidade, performance e reuso.
 9. **`readable-code`** para deixar esse diff legível sem mudar o comportamento. Ela entrega o plano e só aplica quando você pede.
 
 ## Referências
@@ -95,5 +112,5 @@ flowchart TD
 - **`spec-design`** — fork da skill `tlc-discover` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), sob CC-BY-4.0.
 - **`deep-code-review`** — fork da skill `the-judge` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), sob CC-BY-4.0.
 - **`deslop`** — fork do `deslop`, do plugin [cursor-team-kit](https://github.com/cursor/plugins) da Cursor, sob MIT.
-- **`simplify`** — adaptado do comando `/simplify` embutido no Cursor.
+- **`code-simplify`** — adaptado do comando `/simplify` embutido no Cursor.
 - **`test-surgery`** — inspirado no [PR #2707 do kentcdodds/kody](https://github.com/kentcdodds/kody/pull/2707).

@@ -1,0 +1,9 @@
+{
+  "name": "ia-stuff",
+  "description": "Pacote de skills de IA: clarify, handoff, spec-design, spec-lean, deep-code-review e outras.",
+  "author": {
+    "name": "Felipe Leão"
+  },
+  "homepage": "https://github.com/leaofelipe/ia-stuff",
+  "repository": "https://github.com/leaofelipe/ia-stuff"
+}
