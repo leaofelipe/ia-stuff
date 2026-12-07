@@ -17,6 +17,7 @@ As skills trabalham dentro do mesmo ecossistema: uma alimenta a outra, e toda sa
 | `/explain-pr` | Percorre um PR ou MR como aula, um item por vez: a base, depois cada conceito, depois como as peças se ligam. Explica o que foi feito, não é um code review. |
 | `/explain-plan` | Dá um overview didático de um plano ou spec que você passa (caminho ou link), em tópicos com o que está decidido e o que vale revisar, mais os achados novos conferidos no código. É só informativa: não implementa nem edita o plano. |
 | `/humanizer` | Reescreve texto com cara de IA para soar como quem escreveu, sem mudar o que o texto diz. |
+| `/spec-design` | Pensa projetos novos ou grandes antes de especificar: recupera o problema, para num veredito (construir ou não) e só depois decide o formato técnico, num design doc em `.notebook/design-docs/` organizado por fatias verticais. Não serve para features já claras; para essas, use o `spec-lean`. |
 | `/spec-lean` | Spec Driven Development (SDD): Plan → Checks → Build → Verify, com os artefatos em `.specs/`. |
 | `/deslop` | Tira do diff da branch o código com cara de IA (comentários, código que não precisava, etc). |
 | `/simplify` | Simplifica o código do diff, focando em abstrações desnecessárias, lógica que já existe em outro lugar do projeto e gargalos de performance. |
@@ -24,7 +25,7 @@ As skills trabalham dentro do mesmo ecossistema: uma alimenta a outra, e toda sa
 | `/deep-code-review` | Revisa a branch ou o PR com evidência para cada apontamento e devolve a review no chat, com veredito pela severidade. Roda antes as checagens do próprio repo e passa os comentários por um filtro de ruído. Só publica no PR do GitHub ou no MR do GitLab, como uma única review com comentários inline, quando você pede. |
 | `/test-surgery` | Tira a redundância dos testes, só nos arquivos em que é chamada: testes repetidos viram tabela, setup repetido vira builder e o que não verifica nada sai. Um diff de cobertura linha a linha prova que nenhum comportamento se perdeu, e o resultado sai em tabelas no chat. |
 
-Todas as skills são MIT, exceto `spec-lean` e `deep-code-review`, que mantêm a CC-BY-4.0 do original, e `simplify`, adaptado de um comando do Cursor sem licença pública conhecida.
+Todas as skills são MIT, exceto `spec-lean`, `spec-design` e `deep-code-review`, que mantêm a CC-BY-4.0 do original, e `simplify`, adaptado de um comando do Cursor sem licença pública conhecida.
 
 ## Layout do `.notebook/`
 
@@ -32,6 +33,8 @@ Todas as skills são MIT, exceto `spec-lean` e `deep-code-review`, que mantêm a
 .notebook/
 ├── handoff/                     # briefs do handoff
 │   └── dd-mm-yy-theme.md
+├── design-docs/                 # design docs do spec-design
+│   └── <name>.md
 └── reviews/                     # rodadas do deep-code-review
     └── <branch>/
         └── round-<N>.json
@@ -61,6 +64,8 @@ flowchart TD
     ideia --> story[to-story]
     clarify -->|implementar agora| impl[implementação no mesmo chat]
     clarify -->|feature com spec| spec[spec-lean]
+    ideia -->|projeto novo ou grande| design[spec-design]
+    design -->|"design doc<br/>.notebook/design-docs/"| spec
     clarify -->|salvar decisões| handoff
     handoff --> novo["novo chat com o brief<br/>.notebook/handoff/"]
     novo -.-> spec
@@ -75,17 +80,19 @@ flowchart TD
 ```
 
 1. **`clarify`** quando a ideia ainda precisa de um entendimento compartilhado.
-2. Ao fim do clarify, implemente direto no mesmo chat, use o **`spec-lean`** quando a feature merece plano e prova, ou use o **`handoff`** para continuar em outro chat.
-3. **`handoff`** em qualquer conversa atual — uma sessão de clarify ou qualquer outro chat — para abrir um novo chat com o mesmo contexto e as decisões registradas.
-4. **`to-story`** para transformar a ideia, um brief do handoff ou um dump de discovery num card no Jira/Linear.
-5. **`spec-lean`** para planejar e implementar uma feature de ponta a ponta.
-6. **`explain-plan`** para entender e revisar o plano antes de construir: passe o caminho do `plan.md` (ou de outra spec) e revise tópico por tópico. Ela não muda nada; as decisões revisadas voltam para o `spec-lean`.
-7. Depois do spec-lean, **`deslop`** para tirar do diff o que tem cara de IA e, em seguida, **`simplify`** para a revisão de qualidade, performance e reuso.
-8. **`readable-code`** para deixar esse diff legível sem mudar o comportamento. Ela entrega o plano e só aplica quando você pede.
+2. **`spec-design`** quando o projeto é novo ou grande e ainda não está claro se vale construir, nem em que formato. O design doc sai em `.notebook/design-docs/<name>.md`, e cada fatia dele vira ponto de partida para o `spec-lean`.
+3. Ao fim do clarify, implemente direto no mesmo chat, use o **`spec-lean`** quando a feature merece plano e prova, ou use o **`handoff`** para continuar em outro chat.
+4. **`handoff`** em qualquer conversa atual — uma sessão de clarify ou qualquer outro chat — para abrir um novo chat com o mesmo contexto e as decisões registradas.
+5. **`to-story`** para transformar a ideia, um brief do handoff ou um dump de discovery num card no Jira/Linear.
+6. **`spec-lean`** para planejar e implementar uma feature de ponta a ponta.
+7. **`explain-plan`** para entender e revisar o plano antes de construir: passe o caminho do `plan.md` (ou de outra spec) e revise tópico por tópico. Ela não muda nada; as decisões revisadas voltam para o `spec-lean`.
+8. Depois do spec-lean, **`deslop`** para tirar do diff o que tem cara de IA e, em seguida, **`simplify`** para a revisão de qualidade, performance e reuso.
+9. **`readable-code`** para deixar esse diff legível sem mudar o comportamento. Ela entrega o plano e só aplica quando você pede.
 
 ## Referências
 
 - **`spec-lean`** — fork da skill da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), sob CC-BY-4.0.
+- **`spec-design`** — fork da skill `tlc-discover` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), sob CC-BY-4.0.
 - **`deep-code-review`** — fork da skill `the-judge` da [Tech Leads Club](https://github.com/tech-leads-club/agent-skills), sob CC-BY-4.0.
 - **`deslop`** — fork do `deslop`, do plugin [cursor-team-kit](https://github.com/cursor/plugins) da Cursor, sob MIT.
 - **`simplify`** — adaptado do comando `/simplify` embutido no Cursor.
