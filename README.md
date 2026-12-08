@@ -18,7 +18,7 @@ As skills trabalham dentro do mesmo ecossistema: uma alimenta a outra, e toda sa
 | `/explain-plan` | Dá um overview didático de um plano ou spec que você passa (caminho ou link), em tópicos com o que está decidido e o que vale revisar, mais os achados novos conferidos no código. É só informativa: não implementa nem edita o plano. |
 | `/humanizer` | Reescreve texto com cara de IA para soar como quem escreveu, sem mudar o que o texto diz. |
 | `/spec-design` | Pensa projetos novos ou grandes antes de especificar: recupera o problema, para num veredito (construir ou não) e só depois decide o formato técnico, num design doc em `.notebook/design-docs/` organizado por fatias verticais. Não serve para features já claras; para essas, use o `spec-lean`. |
-| `/spec-lean` | Spec Driven Development (SDD): Plan → Checks → Build → Verify, com os artefatos em `.specs/`. |
+| `/spec-lean` | Spec Driven Development (SDD): Plan → Build → Review, com os artefatos em `.specs/`. |
 | `/deslop` | Tira do diff da branch o código com cara de IA (comentários, código que não precisava, etc). |
 | `/code-simplify` | Simplifica o código do diff, focando em abstrações desnecessárias, lógica que já existe em outro lugar do projeto e gargalos de performance. |
 | `/readable-code` | Melhora a legibilidade do código que mudou na branch, sem alterar comportamento: aninhamento, nomes, números mágicos, duplicação e comentários que explicam o "o quê". Entrega o plano e só aplica quando você pede. |
@@ -62,15 +62,10 @@ As skills respondem pelo nome curto (`/spec-design`, `/clarify`) quando nenhum o
 ```
 .specs/                          # artefatos do spec-lean
 ├── STATE.md                     # decisões (AD-NNN)
-├── LESSONS.md                   # gerado por scripts/lessons.py
-├── lessons.json
 └── features/<feature>/
-    ├── plan.md
-    ├── checks.md
-    ├── captures/                # fontes vinculantes e <capture>.running.png
-    ├── screens.md
-    ├── proofs.md                # gerado por scripts/check_proofs.py
-    └── verification.md
+    ├── plan.md                  # plano aprovado, com as linhas de aprovação, review e fix pass
+    ├── captures/                # fontes vinculantes
+    └── review.md                # veredito e findings do revisor
 ```
 
 ## Fluxo geral
@@ -98,7 +93,7 @@ flowchart TD
 
 1. **`clarify`** quando a ideia ainda precisa de um entendimento compartilhado.
 2. **`spec-design`** quando o projeto é novo ou grande e ainda não está claro se vale construir, nem em que formato. O design doc sai em `.notebook/design-docs/<name>.md`, e cada fatia dele vira ponto de partida para o `spec-lean`.
-3. Ao fim do clarify, implemente direto no mesmo chat, use o **`spec-lean`** quando a feature merece plano e prova, ou use o **`handoff`** para continuar em outro chat.
+3. Ao fim do clarify, implemente direto no mesmo chat, use o **`spec-lean`** quando a feature merece plano e revisão independente, ou use o **`handoff`** para continuar em outro chat.
 4. **`handoff`** em qualquer conversa atual — uma sessão de clarify ou qualquer outro chat — para abrir um novo chat com o mesmo contexto e as decisões registradas.
 5. **`to-story`** para transformar a ideia, um brief do handoff ou um dump de discovery num card no Jira/Linear.
 6. **`spec-lean`** para planejar e implementar uma feature de ponta a ponta.
